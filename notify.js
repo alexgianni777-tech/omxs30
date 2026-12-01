@@ -64,7 +64,19 @@ async function importDashboard(text) {
           body: JSON.stringify({ text }),
         });
         if (!res.ok) {
-          console.error('Dashboard-import HTTP ' + res.status);
+          // A generic HTTP 422 cannot distinguish report parsing, membership,
+          // or session-date rejection. Only log an explicitly safe machine code;
+          // NEVER log response bodies, credentials, or submitted report text.
+          let safeCode = '';
+          if (res.status === 422 || res.status === 409 || res.status === 400) {
+            try {
+              const body = await res.json();
+              const code = body?.code ?? body?.errorCode ?? body?.error?.code;
+              if (typeof code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/.test(code))
+                safeCode = ' [' + code + ']';
+            } catch { /* Older servers may not return JSON. */ }
+          }
+          console.error('Dashboard-import HTTP ' + res.status + safeCode);
           return false;
         }
         const result = await res.json();
