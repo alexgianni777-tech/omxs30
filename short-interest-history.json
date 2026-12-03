@@ -431,6 +431,22 @@
           "positionDate": "2026-12-01"
         }
       }
+    },
+    {
+      "asOfDate": "2026-12-03",
+      "sourcePublished": "2026-12-03",
+      "source": "https://www.fi.se/sv/vara-register/blankningsregistret/",
+      "publisher": "Finansinspektionen",
+      "rows": {
+        "SCA-B.ST": {
+          "shortPct": 8.19,
+          "positionDate": "2026-12-02"
+        },
+        "SKF-B.ST": {
+          "shortPct": 7.61,
+          "positionDate": "2026-12-02"
+        }
+      }
     }
   ]
 }
