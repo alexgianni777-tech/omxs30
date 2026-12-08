@@ -47,3 +47,5 @@ date,data_date,ticker,direction,grade,score,close,rs63,rs21,organic_growth_yoy,m
 2026-12-03,2026-12-02,ESSITY-B.ST,LONG,QUALIFIED_WATCH,71,291.20001220703125,5.420212146133974,2.154890900235662,,,,
 2026-12-04,2026-12-03,SAAB-B.ST,LONG,QUALIFIED_WATCH,87,676.4000244140625,13.994200217576871,3.791172552348554,30.6,0.8,2026Q3,https://www.saab.com/newsroom/press-releases/2026/saab-q3-results-2026positioned-to-capture-growing-demand
 2026-12-07,2026-12-04,SAAB-B.ST,LONG,QUALIFIED_WATCH,100,689.7000122070312,17.92416143039726,10.367488998663132,30.6,0.8,2026Q3,https://www.saab.com/newsroom/press-releases/2026/saab-q3-results-2026positioned-to-capture-growing-demand
+2026-12-08,2026-12-07,SAAB-B.ST,LONG,QUALIFIED_WATCH,100,687.2000122070312,16.505928207173003,10.859012254328082,30.6,0.8,2026Q3,https://www.saab.com/newsroom/press-releases/2026/saab-q3-results-2026positioned-to-capture-growing-demand
+2026-12-08,2026-12-07,ERIC-B.ST,LONG,QUALIFIED_WATCH,78,108.0999984741211,8.668730556905956,3.0452291717089297,7,-0.4,2026Q3,https://www.ericsson.com/en/press-releases/2026/10/ericsson-reports-third-quarter-results-2026
