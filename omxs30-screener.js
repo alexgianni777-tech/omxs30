@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const { validateAndAggregateIntraday } = require('./intraday-quality');
-const { selectCompletedDailyBar } = require('./daily-quality');
+const { selectCompletedDailyBar, prepareDailyHistory } = require('./daily-quality');
 
 
 /**
@@ -87,12 +87,8 @@ function tradingDaysBehind(lastBarDate) {
 }
 
 function expectedDataDate() {
-  const report = process.env.REPORT_DATE;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(report || '')) return null;
-  const d = new Date(report + 'T00:00:00Z');
-  do d.setUTCDate(d.getUTCDate() - 1);
-  while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
-  return d.toISOString().slice(0, 10);
+  // Same decision date for scheduled and manual runs.
+  return previousWeekday(selectedReportDay);
 }
 
 async function reconstructDailyFromIntraday(ticker, targetDate) {
@@ -101,7 +97,7 @@ async function reconstructDailyFromIntraday(ticker, targetDate) {
   for (const host of hosts) {
     try {
       const url = `https://${host}/v8/finance/chart/${encodeURIComponent(ticker)}?range=5d&interval=5m&includePrePost=false&events=div%2Csplits`;
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const j = await res.json();
       const r = j?.chart?.result?.[0], q = r?.indicators?.quote?.[0];
@@ -122,7 +118,7 @@ async function fetchRecentConfirmedDaily(ticker, targetDate) {
   for (const host of hosts) {
     try {
       const url=`https://${host}/v8/finance/chart/${encodeURIComponent(ticker)}?range=1mo&interval=1d&events=div%2Csplit`;
-      const res=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0'}});
+      const res=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0'},signal:AbortSignal.timeout(20000)});
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const j=await res.json(),r=j?.chart?.result?.[0],q=r?.indicators?.quote?.[0];
       const bar=selectCompletedDailyBar(r?.timestamp,q,targetDate,ticker);
@@ -144,24 +140,18 @@ async function fetchDaily(ticker, days = 400, tries = 3) {
     const url = `https://${host}/v8/finance/chart/${encodeURIComponent(ticker)}` +
                 `?period1=${from}&period2=${to}&interval=1d&events=div%2Csplit`;
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const j = await res.json();
       const r = j?.chart?.result?.[0];
       if (!r?.timestamp) throw new Error('no data');
       const q = r.indicators.quote[0];
-      const bars = [];
-      for (let i = 0; i < r.timestamp.length; i++) {
-        if (q.close[i] == null) continue;
-        bars.push({ t: r.timestamp[i], o: q.open[i], h: q.high[i], l: q.low[i], c: q.close[i], v: q.volume[i] ?? 0 });
-      }
-      if (bars.length < 220) throw new Error(`only ${bars.length} bars`);
-
-      // Source consistency: if the long 1d range lags, first try Yahoo's
-      // short 1d range. Never synthesize or accept a D-2 candle as D-1.
-      // Only if BOTH daily hosts fail do we try strictly validated 5m reconstruction.
       const targetDate = expectedDataDate();
-      if (targetDate && !bars.some(b => new Date(b.t * 1000).toISOString().slice(0,10) === targetDate)) {
+      const {bars,target,targetError} = prepareDailyHistory(r.timestamp,q,targetDate,ticker);
+      // The exact same OHLCV guard applies to the long-range D-1 candle.
+      // If absent or invalid, remove it before the existing recovery chain.
+      if (targetError) console.warn('LONG_DAILY_REJECTED '+targetError);
+      if (!target) {
         let repaired, method;
         let dailyError;
         try {
@@ -180,6 +170,8 @@ async function fetchDaily(ticker, days = 400, tries = 3) {
         bars.sort((a,b) => a.t - b.t);
         console.log(`REPAIRED_${method} ${ticker} ${targetDate} O=${repaired.o} H=${repaired.h} L=${repaired.l} C=${repaired.c} V=${repaired.v}`);
       }
+
+      if (bars.length < 220) throw new Error(`only ${bars.length} bars through ${targetDate}`);
 
       // --- FÄRSKHETSVAKT ---
       // Cachad/gammal serie? Behandla som fel → retry roterar till andra värden.
