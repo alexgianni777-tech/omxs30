@@ -26,5 +26,7 @@ jobs:
           node omxs30-membership-tests.js
           node smoke-tests.js
           node daily-quality-tests.js
+          node intraday-quality-tests.js
+          node report-format-tests.js
           node short-quality-tests.js
           node oraklet-quality-tests.js
