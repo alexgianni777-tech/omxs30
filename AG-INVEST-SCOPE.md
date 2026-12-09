@@ -1,4 +1,6 @@
-# AG Invest · OMXS30-only scope (effective 2026-11-23)
+# AG Invest · Swedish equity screener scope
+
+**2026-12-09:** AG Invest also researches Nasdaq 100 index and commodities. This repository remains Swedish-equity-only by design; cross-asset research is implemented separately in [EdgeAI Core v2.8](https://github.com/alexgianni777-tech/edgeai/blob/main/ag-invest/CORE-DOCUMENT-v2.8-2026-12-09-MULTI-ASSET.md). Historical rules below are retained for context; the current risk mandate takes precedence.
 
 This repository is the **only primary Swedish stock-universe screener** for AG Invest's 2026-11-23 to 2030-01-01 project, and does not place orders.
 
