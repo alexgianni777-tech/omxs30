@@ -18,6 +18,8 @@ const { formatScreenerReport, splitTelegramChunks } = require('./report-format')
 
 const TOKEN = process.env.TELEGRAM_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+// Legacy dashboard is opt-in. GitHub reports and Telegram need no Replit app.
+const dashboardEnabled = process.env.DASHBOARD_ENABLED === 'true';
 const script = process.argv[2] || 'omxs30-screener.js';
 
 const ALLOWED = ['omxs30-screener.js', 'omxs30-backtest.js', 'omxs30-evaluate.js'];
@@ -97,6 +99,10 @@ async function importDashboard(text) {
       // A previous run sent Telegram already. Reuse the exact saved report and do
       // not recompute signals or send a second trading list.
       if (isScreener && process.env.DASHBOARD_ONLY === 'true') {
+        if (!dashboardEnabled) {
+          console.log('Legacy dashboard disabled; historical pending receipt preserved.');
+          return;
+        }
         const output = fs.readFileSync(reportPath, 'utf8');
         if (await importDashboard(output)) {
           fs.unlinkSync(pendingPath);
@@ -140,7 +146,7 @@ async function importDashboard(text) {
       }
       await sendTelegram(text);
 
-      if (isScreener && !(await importDashboard(text))) {
+      if (isScreener && dashboardEnabled && !(await importDashboard(text))) {
         fs.mkdirSync('dashboard-pending', { recursive: true });
         fs.writeFileSync(pendingPath, 'Telegram levererat; dashboard-import väntar.\n');
         console.error('Dashboard-import misslyckades; GitHub retryar i bakgrunden utan extra Telegram-varning.');

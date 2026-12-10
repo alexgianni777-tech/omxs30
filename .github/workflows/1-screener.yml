@@ -45,6 +45,9 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    env:
+      # Explicit opt-in only after migration; never remove historical receipts.
+      DASHBOARD_ENABLED: ${{ vars.DASHBOARD_ENABLED || 'false' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -79,7 +82,7 @@ jobs:
           echo "Rapportdatum: $REPORT_DATE"
 
           if [ -f "sent-reports/$REPORT_DATE" ]; then
-            if [ -f "dashboard-pending/$REPORT_DATE" ]; then
+            if [ "$DASHBOARD_ENABLED" = "true" ] && [ -f "dashboard-pending/$REPORT_DATE" ]; then
               echo "dashboard_only=true" >> "$GITHUB_OUTPUT"
               echo "Telegram levererat; återförsöker bara dashboard-import."
             else
@@ -88,7 +91,7 @@ jobs:
             fi
           fi
 
-      - name: Kör screener → Telegram + Dashboard med egna data-retries
+      - name: Kör screener → Telegram (valfri dashboard) med egna data-retries
         id: send
         if: steps.report.outputs.already != 'true'
         env:
