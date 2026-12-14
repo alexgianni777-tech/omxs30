@@ -33,11 +33,17 @@ function validateAndAggregateIntraday(timestamp, quote, targetDate, ticker) {
     seen.add(t);
     const o = quote.open?.[i], h = quote.high?.[i], l = quote.low?.[i], c = quote.close?.[i];
     const v = quote.volume?.[i];
-    if (![o,h,l,c].every(n => Number.isFinite(n) && n > 0) ||
-        h + 1e-8 < Math.max(o,c) || l - 1e-8 > Math.min(o,c) || h < l ||
-        (v != null && (!Number.isFinite(v) || v < 0))) {
-      throw new Error('DATA_NOT_READY: ogiltigt OHLCV i intradagsdata för ' + ticker);
+    const defects=[];
+    for(const [field,value] of Object.entries({open:o,high:h,low:l,close:c})) {
+      if(!Number.isFinite(value)||value<=0)defects.push(field+'_INVALID');
     }
+    if(!defects.length) {
+      if(h<l)defects.push('HIGH_BELOW_LOW');
+      if(h+1e-8<Math.max(o,c))defects.push('HIGH_BELOW_OPEN_CLOSE');
+      if(l-1e-8>Math.min(o,c))defects.push('LOW_ABOVE_OPEN_CLOSE');
+    }
+    if(v!=null&&(!Number.isFinite(v)||v<0))defects.push('VOLUME_INVALID');
+    if(defects.length)throw new Error('DATA_NOT_READY: ogiltigt OHLCV i intradagsdata för '+ticker+' '+targetDate+' minute='+local.minuteOfDay+' ['+defects.join(',')+']');
     candles.push({t, minute:local.minuteOfDay, o, h, l, c, v});
   }
   candles.sort((a,b) => a.t - b.t);
