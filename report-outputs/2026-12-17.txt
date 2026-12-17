@@ -1,0 +1,94 @@
+OMXS30 SCREENER · 2026-12-17
+Hämtar index + 30 bolag 
+..............................
+
+⚠⚠⚠ EN HANDELSDAGS FÖRDRÖJNING ⚠⚠⚠
+Rapportdag: 2026-12-17 · all ranking/entry/stop/mål använder gemensam stängningsdata från 2026-12-16.
+Detta är avsiktligt tillåtet. Jämför nivåerna mot aktuell kurs innan du tar en trade.
+Ingen serie blandas med nyare data; hela screeningen använder samma datadag.
+─────────────────────────────────────────────────────────────
+MARKNADSVÄDER  OMXS30 3211.0 | 5d   -4.5% | 1m   -2.3% | 3m   -1.6% | RSI  38
+               → MOTVIND (index under SMA50 — long kräver extra starkt case, studsar opålitliga)
+
+=== 0B · ORAKLET TOPP 3 — teknisk trend + relativ styrka ===
+    QUALIFIED = kvalitetssäkrad BEVAKNING, ALDRIG automatisk entry. D-1: 2026-12-16.
+    RAPPORTER KONTROLLERAS MANUELLT av styrelsen före affär; rapportdata påverkar INTE urval eller poäng. En QUALIFIED-bevakning är ALDRIG en order.
+    Saab | teknisk score 100/100 | RS3m 18.9 | RS1m 17.4 | rapport: kontrollera manuellt före affär
+      OBS: RAPPORTKONTROLL_MANUELL_FORE_ORDER, NASTA_RAPPORTDATUM_EJ_VERIFIERAT
+    Telia | teknisk score 88/100 | RS3m 12.9 | RS1m 4.6 | rapport: kontrollera manuellt före affär
+      OBS: RAPPORTKONTROLL_MANUELL_FORE_ORDER, RAPPORTDATA_SAKNAS, NASTA_RAPPORTDATUM_EJ_VERIFIERAT
+    Hexagon | teknisk score 88/100 | RS3m 13.2 | RS1m 4.5 | rapport: kontrollera manuellt före affär
+      OBS: RAPPORTKONTROLL_MANUELL_FORE_ORDER, NASTA_RAPPORTDATUM_EJ_VERIFIERAT
+    Granskning av övriga toppkandidater (WATCH, inte entry):
+      Sobi | SVAG_VOLYM | score 100/100
+      Skanska | SVAG_VOLYM | score 94/100
+      Essity | INDEX_MOTVIND_KRAVER_MER_RS | score 85/100
+      Evolution | RELATIV_STYRKA_OTILLRACKLIG | score 79/100
+      Volvo | RELATIV_STYRKA_OTILLRACKLIG, SVAG_VOLYM | score 74/100
+    Poängen är en transparent intern prioritering, INTE sannolikhet, konsensussurprise eller backtestad edge.
+
+=== 1 · MOMENTUM — relativ styrka mot index (fortsättnings-long) ===
+    Teknisk WATCH, inte entry eller fundamental kvalitetsstämpel. RSI högst 72.
+1. Saab             708.00 | RS3m   18.9 | 1m   15.1% | RSI   64 | %B  0.74 | ATR    2.8% | vol  0.9x | ↔20dH   -3.5%
+      plan(LONG): entry ~708.00 · stop 684.01 (1.2×ATR) · mål 747.99 (R/R 1.67) · 1R 731.99 · måltyp 2×ATR · max 10 dagar
+2. Sobi             513.50 | RS3m   16.5 | 1m    8.6% | RSI   51 | %B  0.56 | ATR    2.0% | vol  0.5x | ↔20dH   -4.7%
+      plan(LONG): entry ~513.50 · stop 501.07 (1.2×ATR) · mål 534.21 (R/R 1.67) · 1R 525.93 · måltyp 2×ATR · max 10 dagar
+3. Skanska          314.40 | RS3m   18.1 | 1m    3.3% | RSI   60 | %B  0.58 | ATR    1.5% | vol  0.7x | ↔20dH   -3.4%
+      plan(LONG): entry ~314.40 · stop 308.85 (1.2×ATR) · mål 323.64 (R/R 1.67) · 1R 319.95 · måltyp 2×ATR · max 10 dagar
+
+=== 2 · SQUEEZE — hoptryckta Bollinger nära högsta (utbrottsvakt) ===
+    Låg bandbredd-percentil = laddad fjäder. Invänta utbrott — jaga inte i förväg.
+1. Evolution        891.00 | RS3m    4.5 | 1m    3.4% | RSI   59 | %B  0.69 | ATR    1.6% | vol  0.8x | ↔20dH   -1.8%
+      plan(LONG): entry ~891.00 · stop 873.48 (1.2×ATR) · mål 927.50 (R/R 2.08) · 1R 908.52 · måltyp 2.5×ATR · max 15 dagar
+2. Essity           293.20 | RS3m   13.7 | 1m    0.7% | RSI   52 | %B  0.64 | ATR    1.4% | vol  1.8x | ↔20dH   -1.5%
+      plan(LONG): entry ~293.20 · stop 288.40 (1.2×ATR) · mål 303.20 (R/R 2.08) · 1R 298.00 · måltyp 2.5×ATR · max 15 dagar
+
+=== 3 · STUDS — översålda i intakt trend (rekyl-long, kort horisont) ===
+    RSI<35 eller under nedre bandet, men över SMA200 och positiv 3m.
+    Inga kvalificerade idag.
+
+=== 4 · SVAGAST — kvalitetssäkrade shortbevakningar ===
+    WATCH, INTE entry: under SMA50, svag 1m relativt index, ej översåld/gapjakt/rapportnära. Stop/mål för underliggande aktie, inte derivatet.
+1. SKF              257.00 | RS3m   -2.7 | 1m   -5.4% | RSI   41 | %B  0.30 | ATR    2.2% | vol  0.9x | ↔20dH   -8.3%
+      plan(SHORT): entry ~257.00 · stop 263.63 (1.2×ATR) · mål 243.73 (R/R 2.00) · 1R 250.37 · måltyp 2.4×ATR · max 10 dagar
+2. Atlas Copco      183.45 | RS3m   -5.3 | 1m   -3.0% | RSI   44 | %B  0.24 | ATR    2.4% | vol  1.0x | ↔20dH   -7.9%
+      plan(SHORT): entry ~183.45 · stop 188.66 (1.2×ATR) · mål 173.04 (R/R 2.00) · 1R 178.24 · måltyp 2.4×ATR · max 10 dagar
+3. Epiroc           226.80 | RS3m   -8.4 | 1m   -4.5% | RSI   37 | %B  0.21 | ATR    2.3% | vol  1.1x | ↔20dH   -7.6%
+      plan(SHORT): entry ~226.80 · stop 233.10 (1.2×ATR) · mål 214.20 (R/R 2.00) · 1R 220.50 · måltyp 2.4×ATR · max 10 dagar
+\n=== 4B · SHORT-KVALITET — varför kandidater filtrerades ===
+   Boliden | BLOCKED | kvalitet 85/100 | OVERSALD_RSI, NARA_NEDRE_BOLLINGER | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER
+   SEB | BLOCKED | kvalitet 90/100 | OVERSALD_RSI, NARA_NEDRE_BOLLINGER | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER
+   SCA | BLOCKED | kvalitet 85/100 | OVERSALD_RSI, NARA_NEDRE_BOLLINGER | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER
+   Nordea | BLOCKED | kvalitet 90/100 | NARA_NEDRE_BOLLINGER | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER
+   Sandvik | WATCH | kvalitet 67/100 | Manuell trigger/spread/produktkontroll krävs | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER
+   Alla shortbevakningar bygger på stängningsdata; rapportdatum som saknas måste kontrolleras. Kontrollera aktuell kurs, rekyl-/brottsignal, spread, hävstång och faktisk produktstop före handel.
+
+=== 5 · SHORT SQUEEZE / REVERSAL — separat observationslista ===
+   SCA 105.30 kr | blankning 8.14% (2026-12-16) | senaste förändring 0.00 procentenheter | 5–10 d trend: -0.02 p.e. | vol 0.9× | BEVAKA (ingen bekräftad entry) | ingen breakout/återtag med volym
+   SKF 257.00 kr | blankning 8.15% (2026-12-16) | senaste förändring 0.00 procentenheter | 5–10 d trend: +0.37 p.e. | vol 0.9× | BEVAKA (ingen bekräftad entry) | ingen breakout/återtag med volym
+   Kräver dessutom en manuellt verifierad katalysator, färsk kurs, faktisk spread och rimlig netto-R/R.
+   Signal baserad på D-1. Ingen automatisk affär; gamla eller saknade FI-data spärrar ENBART denna kategori.
+
+RAPPORTREAKTIONER — historik, INTE köp-/säljsignal
+   Atlas Copco A: 8 rapportdagar · 1 upp / 6 ned / 1 oförändrade · snitt -2.5% · median -2.7% · snittrörelse |%| 3.6% · sämst -7.8% · bäst +4.4% · senaste +4.4% (2026-07-16)
+   Hexagon B: 8 rapportdagar · 8 upp / 0 ned / 0 oförändrade · snitt +5.6% · median +5.3% · snittrörelse |%| 5.6% · sämst +1.1% · bäst +12.2% · senaste +12.2% (2026-07-29)
+   Verifierad historik: 2/30 bolag; övriga saknar underlag, inte neutralt utfall.
+   Rapporter hanteras manuellt. Historiken är liten och visar inte sannolikheten för nästa rapport.
+   Konsensusutfall: endast när historiska estimat och faktiskt utfall i samma mått är verifierade.
+
+(Loggade 8 kandidater till candidates-log.csv — fyll på utfall själv för Oraklet-mätning senare.)
+(3 nya verifierade Oraklet-bevakningar i oraklet-candidates.csv.)
+(2 nya SCA/SKF-observationer i short-squeeze-watch.csv.)
+
+⚠ Påminnelse: kandidatnivåerna bygger på 2026-12-16; jämför mot aktuell kurs.
+
+─────────────────────────────────────────────────────────────
+DIN DEL AV JOBBET:
+ 1. Bedöm rapportdatum och gap MANUELLT; rapporthistoriken spärrar inga affärer.
+ 2. Kandidater är INTE automatiska köp/sälj. Kräv bekräftat läge och rimlig spread.
+ 3. Positionsstorlek: riskera en FAST liten andel av kapitalet per trade
+    (stop-avståndet ovan ger kronor per aktie → antal aktier därefter).
+ 4. LOGGA varje trade (setup, val, utfall). 20–30 trades är bara en första
+    indikation; statistisk edge kräver större urval och realistiska kostnader.
+Urvalsverktyg, inte rådgivning. Beslut och risk är dina.
+─────────────────────────────────────────────────────────────
