@@ -402,7 +402,7 @@ function section(title, items, dir = 'LONG', note = '', bucket = 'MOMENTUM') {
   console.log(`\n=== ${title} ===`);
   if (note) console.log(`    ${note}`);
   if (!items.length) { console.log('    Inga kvalificerade idag.'); return; }
-  items.forEach((r, i) => { console.log(`${i + 1}. ${row(r)}`); console.log(plan(r, dir, bucket)); });
+  items.forEach((r, i) => { console.log(`${i + 1}. ${row(r)}`); /* Historical plans remain in the research CSV only. */ });
 }
 
 /* -------------------------- main -------------------------- */
@@ -502,6 +502,8 @@ async function main() {
   // Dedicated evidence gate; legacy technical candidates remain WATCH-only for
   // historical continuity and compatibility with the dashboard parser.
   const elite = screenElite(rows, idx, dataDate, REPORT_QUALITY, EARNINGS);
+  console.log("VECKOURVAL · AVSTÅ · Ingen verifierad positiv nettoförväntan för dessa regler på fem dagar.");
+  console.log("Separat teknisk bevakning nedan. Poäng och hög planerad R/R räcker inte för veckourvalet.");
   console.log(renderElite(elite, dataDate));
 
   // 1. MOMENTUM — RS mot index, i trend, ej överköpt, levande volla
@@ -588,7 +590,7 @@ DIN DEL AV JOBBET:
  1. Bedöm rapportdatum och gap MANUELLT; rapporthistoriken spärrar inga affärer.
  2. Kandidater är INTE automatiska köp/sälj. Kräv bekräftat läge och rimlig spread.
  3. Positionsstorlek: riskera en FAST liten andel av kapitalet per trade
-    (stop-avståndet ovan ger kronor per aktie → antal aktier därefter).
+    (tekniska bevakningar har ingen godkänd positionsstorlek).
  4. LOGGA varje trade (setup, val, utfall). 20–30 trades är bara en första
     indikation; statistisk edge kräver större urval och realistiska kostnader.
 Urvalsverktyg, inte rådgivning. Beslut och risk är dina.
