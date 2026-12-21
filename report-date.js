@@ -11,7 +11,7 @@ function reportDate(now = new Date()) {
   }).formatToParts(now).filter(p => p.type !== 'literal').map(p => [p.type, p.value]));
   const day = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
   // Weekend runs belong to Friday; weekday runs keep today's report label.
-  while (day.getUTCDay() === 0 || day.getUTCDay() === 6) day.setUTCDate(day.getUTCDate() - 1);
+  while (day.getUTCDay() === 0 || day.getUTCDay() === 6 || require('./data-date').closed.has(day.toISOString().slice(0,10))) day.setUTCDate(day.getUTCDate() - 1);
   return day.toISOString().slice(0, 10);
 }
 
