@@ -33,9 +33,10 @@ async function sendTelegram(text) {
   const header = `📊 ${script.replace('omxs30-', '').replace('.js', '').toUpperCase()} · ${process.env.REPORT_DATE || new Date().toISOString().slice(0, 10)}\n`;
   const full = header + text;
   const chunks = splitTelegramChunks(full);
+  let confirmed=0;
   for (const chunk of chunks) {
     const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
-      method: 'POST',
+      method: 'POST', signal: AbortSignal.timeout(20000),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: CHAT_ID, text: '```\n' + chunk + '\n```', parse_mode: 'Markdown' }),
     });
@@ -45,48 +46,28 @@ async function sendTelegram(text) {
     if (!body || body.ok !== true || !body.result?.message_id) {
       throw new Error('Telegram bekräftade inte meddelandet');
     }
-    await new Promise(r => setTimeout(r, 400));
+    console.log('Telegram bekräftade del '+(++confirmed)+'/'+chunks.length);
+    await new Promise(r => setTimeout(r, 1100));
   }
 }
 
-async function importDashboard(text) {
-      if (!process.env.DASHBOARD_URL || !process.env.DASHBOARD_IMPORT_SECRET) {
-        console.error('Dashboard-import saknar URL eller hemlighet.');
-        return false;
-      }
-      try {
-        const res = await fetch(process.env.DASHBOARD_URL + '/api/telegram-import', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + process.env.DASHBOARD_IMPORT_SECRET,
-          },
-          body: JSON.stringify({ text }),
-        });
-        if (!res.ok) {
-          // A generic HTTP 422 cannot distinguish report parsing, membership,
-          // or session-date rejection. Only log an explicitly safe machine code;
-          // NEVER log response bodies, credentials, or submitted report text.
-          let safeCode = '';
-          if (res.status === 422 || res.status === 409 || res.status === 400) {
-            try {
-              const body = await res.json();
-              const code = body?.code ?? body?.errorCode ?? body?.error?.code;
-              if (typeof code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/.test(code))
-                safeCode = ' [' + code + ']';
-            } catch { /* Older servers may not return JSON. */ }
-          }
-          console.error('Dashboard-import HTTP ' + res.status + safeCode);
-          return false;
-        }
-        const result = await res.json();
-        console.log('Dashboard: session ' + result.sessionId + ' (' + result.date + '), ' + result.candidateCount + ' kandidater');
-        return true;
-      } catch (error) {
-        console.error('Dashboard-import fel:', error.message);
-        return false;
-      }
+// Sites reads EdgeAI's published snapshot directly. Never forward a report or
+// a secret to the retired dashboard. EdgeAI data cannot block the daily digest.
+async function edgeSummary(date) {
+  const expected = require('./data-date').previousWeekday(date);
+  try {
+    const res = await fetch('https://alexgianni777-tech.github.io/edgeai/data.json', {
+      signal: AbortSignal.timeout(6000), redirect:'error',cache:'no-store'
+    });
+    if(!res.ok) throw Error('HTTP '+res.status);
+    const data=await res.json(), m=data.markets?.SE;
+    if(data.demo===false && m?.dataAsOf===expected && m.indexSnapshot?.asOf===expected &&
+       data.publication?.SE?.current===true && m.dataStatus==='CURRENT' && Array.isArray(m.setups)){
+      return 'EdgeAI · '+expected+' · '+m.setups.length+' veckobevakningar · inga automatiska order.';
     }
+  } catch { console.warn('EdgeAI-status saknas för '+expected); }
+  return 'EdgeAI · väntar på verifierade data för '+expected+'. Veckourval pausat.';
+}
 
     (async () => {
       const isScreener = script === 'omxs30-screener.js';
@@ -94,19 +75,12 @@ async function importDashboard(text) {
       const reportPath = path.join('report-outputs', date + '.txt');
       const pendingPath = path.join('dashboard-pending', date);
 
-      // A previous run sent Telegram already. Reuse the exact saved report and do
-      // not recompute signals or send a second trading list.
-      if (isScreener && process.env.DASHBOARD_ONLY === 'true') {
-        const output = fs.readFileSync(reportPath, 'utf8');
-        if (await importDashboard(output)) {
-          fs.unlinkSync(pendingPath);
-          console.log('Dashboard-import återställd för ' + date);
-        } else {
-          process.exitCode = 76;
-        }
+      if (isScreener && fs.existsSync(path.join('sent-reports',date))) {
+        if (fs.existsSync(pendingPath)) fs.unlinkSync(pendingPath);
+        console.log('Telegram redan kvitterat för '+date+'. Äldre dashboard avvecklad.');
         return;
       }
-
+      if (isScreener && process.env.DASHBOARD_ONLY === 'true') throw Error('Leveransmarkör saknas');
       let output;
       try {
         output = execFileSync('node', [script], { encoding: 'utf8', timeout: 180000 });
@@ -122,7 +96,7 @@ async function importDashboard(text) {
           return;
         }
         const alert = '⚠️ OMXS30-SCREENER STOPPAD — ' + date +
-          '\nIngen handelslista eller dashboard-import skickades. Kontrollera dagskurserna.\n' + details;
+          '\nIngen handelslista skickades. Kontrollera dagskurserna.\n' + details;
         console.error(alert);
         try {
           if (process.env.RETRY !== '1') await sendTelegram(alert);
@@ -133,18 +107,14 @@ async function importDashboard(text) {
         return;
       }
 
-      const text = (isScreener ? formatScreenerReport(output) : output).trim() || '(tom utskrift)';
+      let text = (isScreener ? formatScreenerReport(output) : output).trim() || '(tom utskrift)';
       if (isScreener) {
+        text = (await edgeSummary(date))+'\n'+text;
         fs.mkdirSync('report-outputs', { recursive: true });
         fs.writeFileSync(reportPath, text);
       }
       await sendTelegram(text);
 
-      if (isScreener && !(await importDashboard(text))) {
-        fs.mkdirSync('dashboard-pending', { recursive: true });
-        fs.writeFileSync(pendingPath, 'Telegram levererat; dashboard-import väntar.\n');
-        console.error('Dashboard-import misslyckades; GitHub retryar i bakgrunden utan extra Telegram-varning.');
-      }
       console.log('Klart:', script);
     })().catch(error => {
       console.error('Notifier-fel:', error.message);
