@@ -76,3 +76,5 @@ date,data_date,ticker,direction,grade,score,close,rs63,rs21,organic_growth_yoy,m
 2026-12-21,2026-12-18,TELIA.ST,LONG,QUALIFIED_WATCH,92,51.79999923706055,14.655114447110718,5.3798500289166995,,,,
 2026-12-22,2026-12-21,SAAB-B.ST,LONG,QUALIFIED_WATCH,100,735,16.701155320342842,20.214763802918846,30.6,0.8,2026Q3,https://www.saab.com/newsroom/press-releases/2026/saab-q3-results-2026positioned-to-capture-growing-demand
 2026-12-22,2026-12-21,ERIC-B.ST,LONG,QUALIFIED_WATCH,89,110.44999694824219,13.825334186554048,4.55814551135194,7,-0.4,2026Q3,https://www.ericsson.com/en/press-releases/2026/10/ericsson-reports-third-quarter-results-2026
+2026-12-23,2026-12-22,SAAB-B.ST,LONG,QUALIFIED_WATCH,100,740.7000122070312,18.86742275788549,21.749322170826346,30.6,0.8,2026Q3,https://www.saab.com/newsroom/press-releases/2026/saab-q3-results-2026positioned-to-capture-growing-demand
+2026-12-23,2026-12-22,ERIC-B.ST,LONG,QUALIFIED_WATCH,86,109.6500015258789,14.754775962063025,2.9447584080221967,7,-0.4,2026Q3,https://www.ericsson.com/en/press-releases/2026/10/ericsson-reports-third-quarter-results-2026
