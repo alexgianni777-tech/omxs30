@@ -1,0 +1,48 @@
+name: Daglig radar 3 + 3
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['daily/radar.js','daily/ndx.json','daily/test.js','.github/workflows/daily-six.yml']
+  schedule:
+    - cron: '17 4,6,8,11,13,16 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: daily-six
+  cancel-in-progress: false
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node daily/test.js && node daily/radar.js
+      - name: Save daily watchlist
+        run: |
+          git config user.name "omxs30-bot"
+          git config user.email "actions@github.com"
+          git add daily/
+          if ! git diff --cached --quiet; then
+            git commit -m "Daglig bevakning Sverige och USA"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Telegram once per Stockholm date
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node daily/radar.js send
+      - name: Save Telegram receipt
+        run: |
+          git add daily/
+          if ! git diff --cached --quiet; then
+            git commit -m "Kvittens 3 + 3"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
