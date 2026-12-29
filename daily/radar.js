@@ -64,14 +64,17 @@ function rank(rows,index){
  }
  return picks;
 }
-async function scan(m,date){
- const days=[previous(m,date)];
+async function scan(m,date,quoteFn=quote,pause=ms=>new Promise(r=>setTimeout(r,ms))){
+ const asOf=previous(m,date);
+ // A closed exchange has no new screening obligation or data dependency.
+ if(!session(m,date))return {asOf,open:false,total:0,valid:0,picks:[]};
+ const days=[asOf];
  while(days.length<64)days.push(previous(m,days.at(-1)));
  const members=m==='SE'?getMembersForSession(date):ndx.tickers.map(t=>[t,t]);
  const base={asOf:days[0],open:session(m,date),total:members.length,valid:0,picks:[]};
  if(m==='US'&&(date<ndx.asOf||date>=ndx.reviewBefore))return {...base,error:'Kontrollera indexmedlemmar'};
  const benchmark=m==='SE'?'^OMX':'^NDX';
- const load=t=>quote(t,days);
+ const load=t=>quoteFn(t,days);
  const index=await load(benchmark);
  if(!index)return {...base,error:'Indexdata saknas'};
  const rows=[];
@@ -80,16 +83,31 @@ async function scan(m,date){
    const a=await load(ticker);
    if(a)rows.push({...a,ticker,name});
   }));
-  await new Promise(r=>setTimeout(r,350));
+  await pause(350);
  }
  base.valid=rows.length;
  if(rows.length<members.length*0.9)return {...base,error:'Under 90 % täckning'};
  return {...base,picks:rank(rows,index)};
 }
+// Only open markets must be ready. Keep a single daily Telegram receipt:
+// if both are open, retry until both are ready, without duplicate messages.
+// The Site can show each ready market independently meanwhile.
+function completeReport(report,date){
+ if(report?.date!==date||report.mode!=='WATCH_ONLY')return false;
+ const markets=['SE','US'];
+ if(!markets.some(m=>session(m,date)))return false;
+ return markets.every(m=>{
+  const b=report.markets?.[m],open=session(m,date);
+  if(!b||b.open!==open||b.asOf!==previous(m,date)||!Array.isArray(b.picks))return false;
+  if(!open)return b.picks.length===0&&!b.error;
+  return !b.error&&b.picks.length===3&&b.picks.every(a=>Number.isFinite(a.target)&&a.target>0);
+ });
+}
 function message(report){
  const lines=['AG Invest · '+report.date,'Tekniska veckomål · bevakning'];
  for(const [m,b] of Object.entries(report.markets)){
-  lines.push('',(m==='SE'?'Sverige':'USA')+' · '+b.asOf);
+  lines.push('',(m==='SE'?'Sverige':'USA')+(b.open?' · '+b.asOf:' · Stängt idag'));
+  if(!b.open)continue;
   if(b.error)lines.push(b.error);
   b.picks.forEach((a,i)=>lines.push((i+1)+'. '+a.name+' · '+a.side+' · '+(Number.isFinite(a.target)?a.target.toFixed(2)+(m==='SE'?' SEK':' USD'):'Kursmål saknas')));
  }
@@ -100,7 +118,7 @@ async function main(){
  if(fs.existsSync(sent)||!['SE','US'].some(m=>session(m,date)))return;
  if(process.argv[2]==='send'){
   const report=JSON.parse(fs.readFileSync(file));
-  if(report.date!==date||!report.complete)throw Error('Ofullständig rapport');
+  if(!report.complete||!completeReport(report,date))throw Error('Ofullständig rapport');
   const {TELEGRAM_TOKEN,TELEGRAM_CHAT_ID}=process.env;
   if(!TELEGRAM_TOKEN||!TELEGRAM_CHAT_ID)throw Error('Telegramkonfiguration saknas');
   const res=await fetch('https://api.telegram.org/bot'+TELEGRAM_TOKEN+'/sendMessage',{
@@ -109,11 +127,13 @@ async function main(){
   if(!res.ok||!(await res.json()).result?.message_id)throw Error('Telegram saknar kvittens');
   fs.writeFileSync(sent,new Date().toISOString()+'\n');return;
  }
- if(fs.existsSync(file)){const old=JSON.parse(fs.readFileSync(file));if(old.complete&&Object.values(old.markets).every(b=>b.picks.every(a=>Number.isFinite(a.target))))return;}
+ if(fs.existsSync(file)){const old=JSON.parse(fs.readFileSync(file));if(old.complete&&completeReport(old,date))return;}
  const markets={SE:await scan('SE',date),US:await scan('US',date)};
- const report={date,markets,complete:Object.values(markets).every(b=>b.picks.length===3&&b.picks.every(a=>Number.isFinite(a.target))),mode:'WATCH_ONLY'};
+ const report={date,markets,complete:false,mode:'WATCH_ONLY'};
+ report.complete=completeReport(report,date);
  console.log(message(report));
  fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');
 }
-module.exports={rank,previous,session,metrics,message};
+module.exports={rank,previous,session,metrics,message,scan,completeReport};
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1});
+
