@@ -26,7 +26,10 @@ function metrics(result,days){
  const c=days.map(d=>values.get(d));
  if(!c.every(x=>Number.isFinite(x)&&x>0))throw Error('Datum eller kurs saknas');
  const close=c[0],mean=n=>c.slice(0,n).reduce((a,b)=>a+b)/n;
- return {close,sma20:mean(20),sma50:mean(50),month:100*(close/c[21]-1),quarter:100*(close/c[63]-1)};
+ const moves=c.slice(0,20).map((v,i)=>Math.log(v/c[i+1]));
+ const avg=moves.reduce((a,b)=>a+b,0)/moves.length;
+ const weeklyVol=Math.sqrt(5*moves.reduce((a,b)=>a+(b-avg)**2,0)/(moves.length-1));
+ return {close,weeklyVol,sma20:mean(20),sma50:mean(50),month:100*(close/c[21]-1),quarter:100*(close/c[63]-1)};
 }
 async function quote(symbol,days){
  for(const host of ['query1','query2']){
@@ -48,7 +51,8 @@ function rank(rows,index){
   if(!dir)continue;
   const agree=votes.filter(x=>x===dir).length;
   const score=dir*(0.6*rs1+0.4*rs3);
-  top.push({...a,side:dir===1?'LONG':'SHORT',agree,score,rs1,rs3});
+  const target=Number.isFinite(a.weeklyVol)&&a.weeklyVol>0?Math.round(a.close*Math.exp(dir*a.weeklyVol)*100)/100:null;
+  top.push({...a,target,side:dir===1?'LONG':'SHORT',agree,score,rs1,rs3});
  }
  top.sort((a,b)=>b.agree-a.agree||b.score-a.score||a.ticker.localeCompare(b.ticker));
  const picks=[];
@@ -67,14 +71,7 @@ async function scan(m,date){
  const base={asOf:days[0],open:session(m,date),total:members.length,valid:0,picks:[]};
  if(m==='US'&&(date<ndx.asOf||date>=ndx.reviewBefore))return {...base,error:'Kontrollera indexmedlemmar'};
  const benchmark=m==='SE'?'^OMX':'^NDX';
- const cache=new Map();
- if(m==='US')try{
-  const board=await json('https://raw.githubusercontent.com/alexgianni777-tech/edgeai/main/public/cross-asset.json');
-  if(board.mode==='RESEARCH_ONLY'&&board.membership.asOf===ndx.asOf)
-   for(const a of board.assets)if(a.status==='WATCH'&&a.dataDate===days[0]&&a.momentumPct)
-    cache.set(a.ticker,{close:a.close,sma20:a.sma20,sma50:a.sma50,month:a.momentumPct.sessions21,quarter:a.momentumPct.sessions63});
- }catch{}
- const load=t=>cache.get(t)||quote(t,days);
+ const load=t=>quote(t,days);
  const index=await load(benchmark);
  if(!index)return {...base,error:'Indexdata saknas'};
  const rows=[];
@@ -83,20 +80,20 @@ async function scan(m,date){
    const a=await load(ticker);
    if(a)rows.push({...a,ticker,name});
   }));
-  if(cache.size<90)await new Promise(r=>setTimeout(r,350));
+  await new Promise(r=>setTimeout(r,350));
  }
  base.valid=rows.length;
  if(rows.length<members.length*0.9)return {...base,error:'Under 90 % täckning'};
  return {...base,picks:rank(rows,index)};
 }
 function message(report){
- const lines=['AG Invest · '+report.date,'3 + 3 · Teknisk bevakning · inga ordersignaler'];
+ const lines=['AG Invest · '+report.date,'Tekniska veckomål · bevakning'];
  for(const [m,b] of Object.entries(report.markets)){
-  lines.push('',(m==='SE'?'OMXS30':'Nasdaq 100')+' · '+b.asOf+' · '+b.valid+'/'+b.total+(b.open?'':' · stängt idag'));
+  lines.push('',(m==='SE'?'Sverige':'USA')+' · '+b.asOf);
   if(b.error)lines.push(b.error);
-  b.picks.forEach((a,i)=>lines.push((i+1)+'. '+a.name+' '+a.side+' · '+a.close.toFixed(2)+(m==='SE'?' SEK':' USD')+' · '+a.agree+'/6 · RS21 '+a.rs1.toFixed(1)+' pp'));
+  b.picks.forEach((a,i)=>lines.push((i+1)+'. '+a.name+' · '+a.side+' · '+(Number.isFinite(a.target)?a.target.toFixed(2)+(m==='SE'?' SEK':' USD'):'Kursmål saknas')));
  }
- return lines.concat('','RS21 = 21 dagars utveckling jämfört med index. 6/6 anger samstämmighet, inte sannolikhet. Veckofiltret gäller separat.').join('\n');
+ return lines.join('\n');
 }
 async function main(){
  const date=today(),file='daily/'+date+'.json',sent='daily/'+date+'.sent';
@@ -112,9 +109,9 @@ async function main(){
   if(!res.ok||!(await res.json()).result?.message_id)throw Error('Telegram saknar kvittens');
   fs.writeFileSync(sent,new Date().toISOString()+'\n');return;
  }
- if(fs.existsSync(file)&&JSON.parse(fs.readFileSync(file)).complete)return;
+ if(fs.existsSync(file)){const old=JSON.parse(fs.readFileSync(file));if(old.complete&&Object.values(old.markets).every(b=>b.picks.every(a=>Number.isFinite(a.target))))return;}
  const markets={SE:await scan('SE',date),US:await scan('US',date)};
- const report={date,markets,complete:Object.values(markets).every(b=>b.picks.length===3),mode:'WATCH_ONLY'};
+ const report={date,markets,complete:Object.values(markets).every(b=>b.picks.length===3&&b.picks.every(a=>Number.isFinite(a.target))),mode:'WATCH_ONLY'};
  console.log(message(report));
  fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');
 }
