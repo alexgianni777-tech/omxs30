@@ -3,7 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['daily/radar.js','daily/ndx.json','daily/test.js','.github/workflows/daily-six.yml']
+    # A recovered daily report written outside Actions uses the same deduplicated send path.
+    # Workflow commits made with GITHUB_TOKEN do not recursively start push workflows.
+    paths: ['daily/radar.js','daily/ndx.json','daily/test.js','.github/workflows/daily-six.yml','daily/20*.json']
   schedule:
     - cron: '17 4,6,8,11,13,16 * * 1-5'
 permissions:
