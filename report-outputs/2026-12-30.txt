@@ -1,0 +1,84 @@
+EdgeAI · väntar på verifierade data för 2026-12-29. Veckourval pausat.
+OMXS30 SCREENER · 2026-12-30
+Hämtar index + 30 bolag 
+..............................
+
+⚠⚠⚠ EN HANDELSDAGS FÖRDRÖJNING ⚠⚠⚠
+Rapportdag: 2026-12-30 · all ranking/entry/stop/mål använder gemensam stängningsdata från 2026-12-29.
+Detta är avsiktligt tillåtet. Jämför nivåerna mot aktuell kurs innan du tar en trade.
+Ingen serie blandas med nyare data; hela screeningen använder samma datadag.
+─────────────────────────────────────────────────────────────
+MARKNADSVÄDER  OMXS30 3380.5 | 5d    3.0% | 1m    4.0% | 3m    2.9% | RSI  60
+               → MEDVIND (index över SMA50 & SMA200 — long-setups gynnade)
+VECKOURVAL · AVSTÅ · Ingen verifierad positiv nettoförväntan för dessa regler på fem dagar.
+Separat teknisk bevakning nedan. Poäng och hög planerad R/R räcker inte för veckourvalet.
+
+=== 0B · ORAKLET TOPP 3 — teknisk trend + relativ styrka ===
+    QUALIFIED = kvalitetssäkrad BEVAKNING, ALDRIG automatisk entry. D-1: 2026-12-29.
+    RAPPORTER KONTROLLERAS MANUELLT av styrelsen före affär; rapportdata påverkar INTE urval eller poäng. En QUALIFIED-bevakning är ALDRIG en order.
+    0 kvalificerade idag — att avstå är en giltig signal.
+    Granskning av övriga toppkandidater (WATCH, inte entry):
+      Skanska | SVAG_VOLYM | score 94/100
+      Ericsson | SVAG_VOLYM | score 86/100
+      Saab | RSI_UTANFOR_INTERVALL, SVAG_VOLYM | score 86/100
+      Telia | RELATIV_STYRKA_OTILLRACKLIG, SVAG_VOLYM | score 83/100
+      Sobi | RELATIV_STYRKA_OTILLRACKLIG, SVAG_VOLYM | score 79/100
+    Poängen är en transparent intern prioritering, INTE sannolikhet, konsensussurprise eller backtestad edge.
+
+=== 1 · MOMENTUM — relativ styrka mot index (fortsättnings-long) ===
+    Teknisk WATCH, inte entry eller fundamental kvalitetsstämpel. RSI högst 72.
+1. Skanska          332.10 | RS3m   15.4 | 1m    9.7% | RSI   71 | %B  0.99 | ATR    1.3% | vol  0.4x | ↔20dH   -0.4%
+2. Ericsson         112.55 | RS3m   18.1 | 1m    6.7% | RSI   67 | %B  0.97 | ATR    1.7% | vol  0.4x | ↔20dH   -0.5%
+3. Telia             53.44 | RS3m   16.0 | 1m    5.7% | RSI   69 | %B  0.99 | ATR    1.3% | vol  0.5x | ↔20dH   -0.8%
+
+=== 2 · SQUEEZE — hoptryckta Bollinger nära högsta (utbrottsvakt) ===
+    Låg bandbredd-percentil = laddad fjäder. Invänta utbrott — jaga inte i förväg.
+1. Sandvik          350.20 | RS3m  -10.3 | 1m    7.3% | RSI   54 | %B  0.85 | ATR    1.7% | vol  0.5x | ↔20dH   -0.8%
+2. Essity           292.10 | RS3m    9.8 | 1m   -0.5% | RSI   50 | %B  0.48 | ATR    1.2% | vol  0.6x | ↔20dH   -1.8%
+
+=== 3 · STUDS — översålda i intakt trend (rekyl-long, kort horisont) ===
+    RSI<35 eller under nedre bandet, men över SMA200 och positiv 3m.
+    Inga kvalificerade idag.
+
+=== 4 · SVAGAST — kvalitetssäkrade shortbevakningar ===
+    WATCH, INTE entry: under SMA50, svag 1m relativt index, ej översåld/gapjakt/rapportnära. Stop/mål för underliggande aktie, inte derivatet.
+1. SCA              106.65 | RS3m  -15.6 | 1m   -7.4% | RSI   40 | %B  0.37 | ATR    1.8% | vol  0.6x | ↔20dH   -6.8%
+2. Boliden          452.20 | RS3m  -13.3 | 1m   -2.2% | RSI   46 | %B  0.38 | ATR    2.5% | vol  0.4x | ↔20dH  -11.2%
+3. H&M              174.20 | RS3m    8.1 | 1m   -5.4% | RSI   49 | %B  0.45 | ATR    1.6% | vol  0.3x | ↔20dH   -6.0%
+\n=== 4B · SHORT-KVALITET — varför kandidater filtrerades ===
+   SCA | WATCH | kvalitet 95/100 | Manuell trigger/spread/produktkontroll krävs | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER, INDEX_OVER_SMA50
+   NIBE | WATCH | kvalitet 75/100 | Manuell trigger/spread/produktkontroll krävs | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER, INDEX_OVER_SMA50
+   Boliden | WATCH | kvalitet 85/100 | Manuell trigger/spread/produktkontroll krävs | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER, INDEX_OVER_SMA50
+   SEB | WATCH | kvalitet 65/100 | Manuell trigger/spread/produktkontroll krävs | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER, INDEX_OVER_SMA50
+   H&M | WATCH | kvalitet 85/100 | Manuell trigger/spread/produktkontroll krävs | OBS RAPPORTDATUM_EJ_VERIFIERAT, RAPPORTKONTROLL_MANUELL_FORE_ORDER, INDEX_OVER_SMA50
+   Alla shortbevakningar bygger på stängningsdata; rapportdatum som saknas måste kontrolleras. Kontrollera aktuell kurs, rekyl-/brottsignal, spread, hävstång och faktisk produktstop före handel.
+
+=== 5 · SHORT SQUEEZE / REVERSAL — separat observationslista ===
+   SCA 106.65 kr | blankning 8.43% (2026-12-29) | senaste förändring -0.01 procentenheter | 5–10 d trend: -0.02 p.e. | vol 0.6× | BEVAKA (ingen bekräftad entry) | ingen breakout/återtag med volym
+   SKF 276.20 kr | blankning 7.69% (2026-12-29) | senaste förändring 0.00 procentenheter | 5–10 d trend: -0.12 p.e. | vol 0.4× | BEVAKA (ingen bekräftad entry) | ingen breakout/återtag med volym
+   Kräver dessutom en manuellt verifierad katalysator, färsk kurs, faktisk spread och rimlig netto-R/R.
+   Signal baserad på D-1. Ingen automatisk affär; gamla eller saknade FI-data spärrar ENBART denna kategori.
+
+RAPPORTREAKTIONER — historik, INTE köp-/säljsignal
+   Atlas Copco A: 8 rapportdagar · 1 upp / 6 ned / 1 oförändrade · snitt -2.5% · median -2.7% · snittrörelse |%| 3.6% · sämst -7.8% · bäst +4.4% · senaste +4.4% (2026-07-16)
+   Hexagon B: 8 rapportdagar · 8 upp / 0 ned / 0 oförändrade · snitt +5.6% · median +5.3% · snittrörelse |%| 5.6% · sämst +1.1% · bäst +12.2% · senaste +12.2% (2026-07-29)
+   Verifierad historik: 2/30 bolag; övriga saknar underlag, inte neutralt utfall.
+   Rapporter hanteras manuellt. Historiken är liten och visar inte sannolikheten för nästa rapport.
+   Konsensusutfall: endast när historiska estimat och faktiskt utfall i samma mått är verifierade.
+
+(Loggade 8 kandidater till candidates-log.csv — fyll på utfall själv för Oraklet-mätning senare.)
+(0 nya verifierade Oraklet-bevakningar i oraklet-candidates.csv.)
+(2 nya SCA/SKF-observationer i short-squeeze-watch.csv.)
+
+⚠ Påminnelse: kandidatnivåerna bygger på 2026-12-29; jämför mot aktuell kurs.
+
+─────────────────────────────────────────────────────────────
+DIN DEL AV JOBBET:
+ 1. Bedöm rapportdatum och gap MANUELLT; rapporthistoriken spärrar inga affärer.
+ 2. Kandidater är INTE automatiska köp/sälj. Kräv bekräftat läge och rimlig spread.
+ 3. Positionsstorlek: riskera en FAST liten andel av kapitalet per trade
+    (tekniska bevakningar har ingen godkänd positionsstorlek).
+ 4. LOGGA varje trade (setup, val, utfall). 20–30 trades är bara en första
+    indikation; statistisk edge kräver större urval och realistiska kostnader.
+Urvalsverktyg, inte rådgivning. Beslut och risk är dina.
+─────────────────────────────────────────────────────────────
